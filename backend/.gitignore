@@ -1,0 +1,151 @@
+# ======================================
+# Dependencies
+# ======================================
+node_modules/
+jspm_packages/
+bower_components/
+
+# ======================================
+# Environment Variables
+# ======================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*
+
+!.env.example
+
+# ======================================
+# Logs
+# ======================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ======================================
+# Build Files
+# ======================================
+dist/
+build/
+out/
+.next/
+.nuxt/
+.vercel/
+.netlify/
+
+# ======================================
+# Coverage
+# ======================================
+coverage/
+.nyc_output/
+
+# ======================================
+# Cache
+# ======================================
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+.vite/
+*.tsbuildinfo
+
+# ======================================
+# Runtime Data
+# ======================================
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# ======================================
+# Database
+# ======================================
+*.sqlite
+*.sqlite3
+*.db
+
+# ======================================
+# OS Files
+# ======================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ======================================
+# IDE / Editor
+# ======================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# ======================================
+# Temporary Files
+# ======================================
+tmp/
+temp/
+*.tmp
+
+# ======================================
+# Uploads (Optional)
+# ======================================
+uploads/
+public/uploads/
+
+# ======================================
+# Package Manager
+# ======================================
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Uncomment the above only if you don't want
+# to track lock files (generally NOT recommended)
+
+# ======================================
+# Test Reports
+# ======================================
+junit.xml
+test-results/
+
+# ======================================
+# Firebase
+# ======================================
+.firebase/
+.firebaserc
+
+# ======================================
+# Serverless
+# ======================================
+.serverless/
+
+# ======================================
+# Docker
+# ======================================
+docker-compose.override.yml
+
+# ======================================
+# Certificates
+# ======================================
+*.pem
+*.key
+*.crt
+
+# ======================================
+# Misc
+# ======================================
+*.bak
+*.old
+*.orig
+
+# ======================================
+# Keep Empty Directories
+# ======================================
+!.gitkeep
