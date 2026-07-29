@@ -1,29 +1,22 @@
 import jwt from "jsonwebtoken";
 import User from "../models/userModel.js";
+import ApiError from "../utils/ApiError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
-export const protect = async (req, res, next) => {
+export const protect = asyncHandler(async (req, res, next) => {
   const token = req.cookies.token;
 
-  if (!token)
-    return res.status(401).json({ message: "Not authorized, no token" });
+  if (!token) throw new ApiError(401, "Not authorized, no token");
 
-  try {
-    const decodedToken = jwt.verify(token, process.env.JWT_TOKEN_SECRET);
-    req.user = await User.findById(decodedToken.userId).select("-password");
+  const decodedToken = jwt.verify(token, process.env.JWT_TOKEN_SECRET);
+  req.user = await User.findById(decodedToken.userId).select("-password");
 
-    if (!req.user)
-      return res.status(401).json({ message: "User no longer exists" });
+  if (!req.user) throw new ApiError(401, "User no longer exists");
 
-    next();
-  } catch (error) {
-    return res.status(401).json({ message: "Not authorized, token failed" });
-  }
-};
+  next();
+});
 
-export const admin = (req, res, next) => {
-  if (req.user && req.user.role === "admin") {
-    next();
-  } else {
-    return res.status(403).json({ message: "Not authorized as admin" });
-  }
-};
+export const admin = asyncHandler(async (req, res, next) => {
+  if (req.user && req.user.role === "admin") next();
+  else throw new ApiError(403, "Not authorized as admin");
+});
