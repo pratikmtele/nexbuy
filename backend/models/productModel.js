@@ -21,7 +21,6 @@ const MediaSchema = new Schema(
 const InventorySchema = new Schema(
   {
     quantity: { type: Number, default: 0, min: 0 },
-    reservedQuantity: { type: Number, default: 0, min: 0 },
     lowStockThreshold: { type: Number, default: 5, min: 0 },
     trackQuantity: { type: Boolean, default: true },
     allowBackorder: { type: Boolean, default: false },
@@ -50,7 +49,7 @@ const ProductSchema = new Schema(
     },
     shortDescription: { type: String, trim: true, maxlength: 500 },
     description: { type: String, trim: true },
-    brand: { type: Schema.Types.ObjectId, ref: "Brand", index: true },
+    brand: { type: String, trim: true, lowercase: true, index: true },
     categories: [
       { type: Schema.Types.ObjectId, ref: "Category", required: true },
     ],

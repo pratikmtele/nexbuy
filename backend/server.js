@@ -3,12 +3,13 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
-import { log } from "console";
 import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 
 // Import routers
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import productRoutes from "./routes/productRoute.js";
+import categoryRoutes from "./routes/categoryRoute.js";
 
 const app = express();
 dotenv.config();
@@ -32,6 +33,8 @@ app.get("/", (req, res) => {
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/product", productRoutes);
+app.use("/api/category", categoryRoutes);
 
 // Error handing
 app.use(notFound);
