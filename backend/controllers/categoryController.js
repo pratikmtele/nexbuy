@@ -3,6 +3,7 @@ import { uploadImage, deleteImage } from "../utils/cloudinaryImage.js";
 import createSlug from "../utils/slug.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
+import Mongoose from "mongoose";
 
 export const createCategory = asyncHandler(async (req, res) => {
   const {
@@ -74,6 +75,7 @@ export const createCategory = asyncHandler(async (req, res) => {
 
 export const updateCategory = asyncHandler(async (req, res) => {
   const { id } = req.params;
+
   const {
     name,
     slug,
@@ -90,7 +92,6 @@ export const updateCategory = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Category not found");
   }
 
-  // Generate slug
   let categorySlug = category.slug;
 
   if (slug !== undefined) {
@@ -99,7 +100,6 @@ export const updateCategory = asyncHandler(async (req, res) => {
     categorySlug = createSlug(name);
   }
 
-  // Check slug uniqueness
   if (categorySlug !== category.slug) {
     const existingCategory = await Category.findOne({
       slug: categorySlug,
@@ -110,6 +110,7 @@ export const updateCategory = asyncHandler(async (req, res) => {
       let counter = 1;
       const originalSlug = categorySlug;
 
+      // Generate unique slug
       while (
         await Category.exists({
           slug: `${originalSlug}-${counter}`,
@@ -123,24 +124,35 @@ export const updateCategory = asyncHandler(async (req, res) => {
     }
   }
 
-  // Update category fields
   const updateData = {};
 
   Object.assign(updateData, {
     ...(name !== undefined && { name }),
-    ...(slug !== undefined && { slug }),
+
+    ...(categorySlug !== category.slug && {
+      slug: categorySlug,
+    }),
+
     ...(description !== undefined && { description }),
+
     ...(isActive !== undefined && { isActive }),
-    ...(imageAlt !== undefined && { "image.alt": imageAlt }),
-    ...(seoTitle !== undefined && { "seo.title": seoTitle }),
+
+    ...(imageAlt !== undefined && {
+      "image.alt": imageAlt,
+    }),
+
+    ...(seoTitle !== undefined && {
+      "seo.title": seoTitle,
+    }),
+
     ...(seoDescription !== undefined && {
       "seo.description": seoDescription,
     }),
   });
 
-  // Replace image if a new image is uploaded
-
   if (req.file) {
+    const oldImagePublicId = category.image?.publicId;
+
     const uploadedImage = await uploadImage(
       req.file.buffer,
       "nexbuy/categories",
@@ -154,15 +166,16 @@ export const updateCategory = asyncHandler(async (req, res) => {
       updateData["image.alt"] = name || category.name;
     }
 
-    // Delete old image
-    if (category.image?.publicId) {
-      deleteImage(category.image.publicId);
+    if (oldImagePublicId && oldImagePublicId !== uploadedImage.public_id) {
+      await deleteImage(oldImagePublicId);
     }
   }
 
   const updatedCategory = await Category.findByIdAndUpdate(
     id,
-    { $set: updateData },
+    {
+      $set: updateData,
+    },
     {
       new: true,
       runValidators: true,
@@ -173,5 +186,67 @@ export const updateCategory = asyncHandler(async (req, res) => {
     success: true,
     message: "Category updated successfully",
     data: updatedCategory,
+  });
+});
+
+export const deleteCategory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  let category;
+
+  if (id && Mongoose.Types.ObjectId.isValid(id)) {
+    category = await Category.findById(id);
+  } else {
+    category = await Category.findOne({ slug: id });
+  }
+
+  if (!category) {
+    throw new ApiError(404, "Category not found");
+  }
+
+  if (category.image?.publicId) {
+    await deleteImage(category.image.publicId);
+  }
+
+  await category.deleteOne();
+
+  return res.status(200).json({
+    success: true,
+    message: "Category deleted successfully",
+  });
+});
+
+export const getCategory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  let category;
+
+  if (id && Mongoose.Types.ObjectId.isValid(id)) {
+    category = await Category.findById(id);
+  } else {
+    category = await Category.findOne({ slug: id });
+  }
+
+  return res.status(200).json({
+    success: true,
+    data: category,
+  });
+});
+
+export const getAllCategories = asyncHandler(async (req, res) => {
+  const categories = await Category.find();
+
+  return res.status(200).json({
+    success: true,
+    data: categories,
+  });
+});
+
+export const getActiveCategories = asyncHandler(async (req, res) => {
+  const categories = await Category.find({ isActive: true });
+
+  return res.status(200).json({
+    success: true,
+    data: categories,
   });
 });

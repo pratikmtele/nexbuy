@@ -1,30 +1,44 @@
 import cloudinary from "../config/cloudinary.js";
+import sharp from "sharp";
 
-export const uploadImage = (
+export const uploadImage = async (
   fileBuffer,
   folder = "nexbuy/products",
   fileName,
 ) => {
-  return new Promise((resolve, reject) => {
+  const optimizedBuffer = await sharp(fileBuffer)
+    .resize({
+      width: 1200,
+      height: 1200,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({
+      quality: 80,
+    })
+    .toBuffer();
+
+  const result = await new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder,
         public_id: fileName,
-        format: "webp",
         overwrite: true,
         resource_type: "image",
       },
       (error, result) => {
         if (error) {
-          return reject(error);
+          reject(error);
+        } else {
+          resolve(result);
         }
-
-        resolve(result);
       },
     );
 
-    uploadStream.end(fileBuffer);
+    uploadStream.end(optimizedBuffer);
   });
+
+  return result;
 };
 
 export const deleteImage = async (publicId) => {
