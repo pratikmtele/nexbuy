@@ -6,7 +6,12 @@ const decimal = {
   type: Schema.Types.Decimal128,
   required: true,
   get: (value) => (value == null ? null : Number(value.toString())),
-  set: (value) => mongoose.Types.Decimal128.fromString(String(value)),
+  set: (value) => {
+    if (value == null || value === "") {
+      return value;
+    }
+    return mongoose.Types.Decimal128.fromString(String(value));
+  },
 };
 
 const MediaSchema = new Schema(
@@ -15,6 +20,10 @@ const MediaSchema = new Schema(
     storageKey: String,
     alt: String,
     position: { type: Number, default: 0 },
+    isPrimary: {
+      type: Boolean,
+      default: false,
+    },
   },
   { _id: false },
 );
@@ -50,15 +59,20 @@ const ProductSchema = new Schema(
     shortDescription: { type: String, trim: true, maxlength: 500 },
     description: { type: String, trim: true },
     brand: { type: String, trim: true, lowercase: true, index: true },
-    categories: [
-      { type: Schema.Types.ObjectId, ref: "Category", required: true },
-    ],
+    category: {
+      type: Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,
+    },
     tags: [{ type: String, trim: true, lowercase: true }],
     sku: { type: String, trim: true, uppercase: true, sparse: true },
-    price: decimal,
+    price: {
+      ...decimal,
+      required: false,
+    },
     currency: {
       type: String,
-      default: "USD",
+      default: "INR",
       uppercase: true,
       minlength: 3,
       maxlength: 3,
@@ -78,7 +92,6 @@ const ProductSchema = new Schema(
       index: true,
     },
     isFeatured: { type: Boolean, default: false, index: true },
-    publishedAt: Date,
   },
   { timestamps: true, toJSON: { getters: true }, toObject: { getters: true } },
 );
